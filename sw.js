@@ -41,14 +41,30 @@ async function netzZuerst(r, url) {
 }
 
 async function geteilt(r) {
+  /* info: was beim Teilen ankam; die App zeigt das an, falls kein Foto dabei war */
+  const info = { felder: [], ct: (r.headers.get('Content-Type') || '').split(';')[0], cl: r.headers.get('Content-Length') || '', fehler: '' };
+  const fehler = (wo, e) => { info.fehler += (info.fehler ? ' / ' : '') + wo + ': ' + ((e && e.name) || '') + ' ' + ((e && e.message) || e); };
+  let c = null;
+  try { c = await caches.open(TEILEN); } catch (e) { fehler('Speicher', e); }
   try {
-    const f = (await r.formData()).get('bild');
-    if (f && f.size) {
-      const c = await caches.open(TEILEN);
-      await c.put(new URL('geteilt-bild', self.registration.scope).href, new Response(f, {
-        headers: { 'Content-Type': f.type || 'image/jpeg', 'X-Name': encodeURIComponent(f.name || 'foto.jpg') }
-      }));
+    const fd = await r.formData();
+    let f = null;
+    /* jedes Feld nehmen, nicht nur „bild“: Hauptsache, es ist eine Datei mit Inhalt */
+    for (const [name, wert] of fd.entries()) {
+      const datei = typeof wert !== 'string';
+      info.felder.push(name + '=' + (datei ? (wert.type || 'ohne Typ') + ', ' + wert.size + ' B' : 'Text'));
+      if (!f && datei && wert.size) f = wert;
     }
-  } catch (e) { /* ohne Bild weiter, die App meldet das */ }
+    if (f && c) {
+      try {
+        await c.put(new URL('geteilt-bild', self.registration.scope).href, new Response(f, {
+          headers: { 'Content-Type': f.type || 'image/jpeg', 'X-Name': encodeURIComponent(f.name || 'foto.jpg') }
+        }));
+      } catch (e) { fehler('Ablegen', e); }
+    }
+  } catch (e) { fehler('Lesen', e); }
+  try {
+    if (c) await c.put(new URL('geteilt-info', self.registration.scope).href, new Response(JSON.stringify(info), { headers: { 'Content-Type': 'application/json' } }));
+  } catch (e) { /* ohne Info weiter */ }
   return Response.redirect(wurzel() + '?geteilt=1', 303);
 }

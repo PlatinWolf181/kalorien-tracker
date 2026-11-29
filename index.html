@@ -2065,18 +2065,28 @@ async function codeAusFoto(datei) {
 async function geteiltesFoto() {
   if (!/[?&]geteilt=1\b/.test(location.search)) return;
   history.replaceState(null, '', location.pathname);
-  let datei = null;
+  let datei = null, technik = '';
   try {
     const c = await caches.open('kalorien-teilen'), schl = new URL('geteilt-bild', location.href).href, a = await c.match(schl);
     if (a) {
       datei = new File([await a.blob()], decodeURIComponent(a.headers.get('X-Name') || 'foto.jpg'), { type: a.headers.get('Content-Type') || 'image/jpeg' });
       await c.delete(schl);
     }
-  } catch (e) { /* kein Zwischenspeicher */ }
+    /* Was sw.js beim Teilen gesehen hat, damit sich ein Fehlschlag am Handy erklären lässt */
+    const ischl = new URL('geteilt-info', location.href).href, i = await c.match(ischl);
+    if (i) {
+      const j = await i.json();
+      technik = 'Felder: ' + (j.felder.length ? j.felder.join(' | ') : 'keine') + (j.ct ? '; Art: ' + j.ct : '') + (j.cl ? '; Länge: ' + j.cl : '') + (j.fehler ? '; Fehler: ' + j.fehler : '');
+      await c.delete(ischl);
+    } else technik = 'keine Nachricht vom Hintergrunddienst';
+  } catch (e) { technik = 'App: ' + (e && e.name || '') + ' ' + (e && e.message || e); }
   AKTION.aufzeichnenCode();
   if (datei) return codeAusFoto(datei);
   const st = $('codeStatus');
-  if (st) { st.hidden = false; st.className = 'warn'; st.textContent = 'Das geteilte Foto ist nicht angekommen. Wähl es hier über „Foto aus der Galerie wählen“ aus.'; }
+  if (st) {
+    st.hidden = false; st.className = 'warn';
+    st.innerHTML = 'Das geteilte Foto ist nicht angekommen. Wähl es hier über „Foto aus der Galerie wählen“ aus.<br><span class="klein">Technik: ' + esc(technik) + '</span>';
+  }
 }
 function zeichneCode() {
   const k = kameraMoeglich();
