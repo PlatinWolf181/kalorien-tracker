@@ -2061,6 +2061,23 @@ async function codeAusFoto(datei) {
   if (kam) { stopKamera(); $('camBox').hidden = true; $('camKnopf').hidden = false; }
   st.hidden = true; $('eanFeld').value = n; eanSuche(n);
 }
+/* Aus der Galerie geteiltes Foto (Galerie → Teilen → Kalorien): sw.js hat es kurz abgelegt und die App mit ?geteilt=1 geöffnet */
+async function geteiltesFoto() {
+  if (!/[?&]geteilt=1\b/.test(location.search)) return;
+  history.replaceState(null, '', location.pathname);
+  let datei = null;
+  try {
+    const c = await caches.open('kalorien-teilen'), schl = new URL('geteilt-bild', location.href).href, a = await c.match(schl);
+    if (a) {
+      datei = new File([await a.blob()], decodeURIComponent(a.headers.get('X-Name') || 'foto.jpg'), { type: a.headers.get('Content-Type') || 'image/jpeg' });
+      await c.delete(schl);
+    }
+  } catch (e) { /* kein Zwischenspeicher */ }
+  AKTION.aufzeichnenCode();
+  if (datei) return codeAusFoto(datei);
+  const st = $('codeStatus');
+  if (st) { st.hidden = false; st.className = 'warn'; st.textContent = 'Das geteilte Foto ist nicht angekommen. Wähl es hier über „Foto aus der Galerie wählen“ aus.'; }
+}
 function zeichneCode() {
   const k = kameraMoeglich();
   dlg.innerHTML = `<div class="dlg voll"><div class="dlg-kopf"><button class="knopf2" data-a="zurueck">‹ Zurück</button><h2>Strichcode</h2><span style="width:60px"></span></div>
@@ -2750,8 +2767,10 @@ vorlagenEinspielen();
 zieleUebernehmen();
 autoZielPruefen();
 dateiStart();
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (cloudAn()) fbBereit().catch(() => { cloud.status = navigator.onLine ? 'fehler' : 'offline'; cloud.fehler = 'Der Cloud-Abgleich konnte nicht geladen werden.'; render(); });
 render();
+geteiltesFoto();
 </script>
 </body>
 </html>
