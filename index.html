@@ -2089,33 +2089,11 @@ function zeichneCode() {
       <button class="knopf2" data-a="codeFoto" style="width:100%;margin-top:8px">Foto aus der Galerie wählen</button>
       <input type="file" id="codeDatei" accept="image/*" hidden>
       <p class="klein" id="codeStatus" style="margin:8px 0 0" hidden></p>
-      <!--GALTEST_ANFANG--><div style="margin:12px 0 0;padding:10px;border:1px dashed currentColor;border-radius:10px">
-        <p class="klein" style="margin:0 0 4px"><b>Galerie-Test</b> (kommt danach wieder weg): Tipp nacheinander auf A, B, C und D. Merk dir, bei welchem Buchstaben deine Galerie aufgeht. Mit Zurück kommst du jeweils wieder raus.</p>
-        <p class="klein" style="margin:0 0 8px">Dein Browser: <b id="galInfo">…</b></p>
-        <div style="display:flex;gap:6px"><button class="knopf2" data-a="galTest" data-v="a" style="flex:1">A</button><button class="knopf2" data-a="galTest" data-v="b" style="flex:1">B</button><button class="knopf2" data-a="galTest" data-v="c" style="flex:1">C</button><button class="knopf2" data-a="galTest" data-v="d" style="flex:1">D</button></div>
-        <input type="file" id="galT-a" accept="image/*" hidden><input type="file" id="galT-b" accept="image/*" multiple hidden><input type="file" id="galT-c" hidden><input type="file" id="galT-d" accept="image/jpeg" hidden>
-      </div><!--GALTEST_ENDE-->
       <label class="feld" style="margin:12px 0 8px"><span>Barcode-Nummer</span><input id="eanFeld" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="z. B. 4012345678901"></label>
       <button class="knopf2" data-a="eanSuche" style="width:100%">Suchen</button>
       <div id="eanErg"></div>
     </div></div>`;
-  galInfo(); /*GALTEST*/
 }
-/*GALTEST_ANFANG*/
-async function galInfo() {
-  const ua = navigator.userAgent, m = (re) => (ua.match(re) || [])[1];
-  const art = [[/SamsungBrowser\/(\d+)/, 'Samsung Internet '], [/EdgA\/(\d+)/, 'Edge '], [/OPR\/(\d+)/, 'Opera '], [/Firefox\/(\d+)/, 'Firefox ']]
-    .find(([re]) => m(re));
-  const name = art ? art[1] + m(art[0]) : /; wv\)/.test(ua) ? 'App-Fenster' : m(/Chrome\/(\d+)/) ? 'Chrome ' + m(/Chrome\/(\d+)/) : 'unbekannt';
-  let android = m(/Android ([\d.]+)/) || '';
-  try {
-    const d = navigator.userAgentData;
-    if (d && d.platform === 'Android') { const w = await d.getHighEntropyValues(['platformVersion']); if (w.platformVersion) android = w.platformVersion.split('.')[0]; }
-  } catch (e) { /* ohne Version */ }
-  const app = matchMedia('(display-mode: standalone)').matches ? ', als App' : '';
-  const el = $('galInfo'); if (el) el.textContent = name + (android ? ', Android ' + android : '') + app;
-}
-/*GALTEST_ENDE*/
 async function eanSuche(roh) {
   const code = String(roh || '').replace(/\D/g, '');
   const erg = () => $('eanErg');
@@ -2477,7 +2455,6 @@ const AKTION = {
   alleN() { S.alleN = !S.alleN; if ($('portionen')) zeigeRezVorschau(); else zeigeVorschau(); },
   ocrFoto() { const f = $('ocrDatei'); if (f) { f.value = ''; f.click(); } },
   codeFoto() { const f = $('codeDatei'); if (f) { f.value = ''; f.click(); } },
-  galTest(v) { const f = $('galT-' + v); if (f) { f.value = ''; f.click(); } }, /*GALTEST*/
   serie() {
     const sr = serie(), g = gewichtsTage(), tage = n => n === 1 ? '1 Tag' : n + ' Tage';
     const diff = g.length > 1 ? D.tage[g[g.length - 1]].gewicht - D.tage[g[0]].gewicht : null;
@@ -2628,7 +2605,6 @@ document.addEventListener('input', ev => {
 document.addEventListener('change', ev => {
   if (ev.target.id === 'sortWahl') { D.sortierung = ev.target.value; sichern(); zeichneListe(); return; }
   if (ev.target.id === 'ocrDatei') { if (ev.target.files && ev.target.files[0]) fotoAuslesen(ev.target.files[0]); return; }
-  if (ev.target.id.startsWith('galT-')) { if (ev.target.files && ev.target.files[0]) codeAusFoto(ev.target.files[0]); return; } /*GALTEST*/
   if (ev.target.id === 'codeDatei') { if (ev.target.files && ev.target.files[0]) codeAusFoto(ev.target.files[0]); return; }
   const t = ev.target;
   if (t.id === 'dp') { if (t.value && t.value <= heute()) { S.datum = t.value; render(); } }
