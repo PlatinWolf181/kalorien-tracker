@@ -1317,6 +1317,66 @@ function viewMikro(t) {
   h += `<p class="klein" style="margin:12px 0 0">${ohne ? `${ohne} ${ohne === 1 ? 'Eintrag' : 'Einträge'} ohne Vitamin-Daten (Schnelleinträge, eigene Lebensmittel). ` : ''}Werte aus der USDA-Datenbank, Tagesbedarf: DGE-Richtwerte für Männer. Antippen der Tagesanalyse oben zeigt, welches Gericht wie viel liefert.</p></section>`;
   return h;
 }
+/* Obergrenzen (EFSA), ab denen nichts mehr dazukommen soll */
+const OBERGRENZE = { va: 3000, vd: 100, ca: 2500, zn: 25, cu: 5, se: 255 };
+const VORSCHLAG_KAT = ['Obst', 'Gemüse', 'Milch & Ei', 'Fleisch & Fisch', 'Brot & Getreide', 'Fett & Nüsse', 'Eiweiß & Sport'];
+const VORSCHLAG_NICHT = /roh|paniert|Bratwurst|Salami|Pommes|Bratkartoffeln|Brezel|Fruchtjoghurt|Butter|Toast|Whey|Proteinriegel|Proteinpudding|Kollagen|Rice Pudding|Milchreis|Rühls/;
+/* Tageslücken: Nährstoffe (keine Limits, kein Kreatin) unter dem Tagesbedarf, größte Lücke zuerst */
+function tagesLuecken(s) {
+  return NAEHR.filter(([k, , , soll, max, g]) => !max && g !== 'X' && (s[k] || 0) < soll)
+    .map(([k, name, einh, soll]) => ({ k, name, einh, soll, ist: s[k] || 0, fehlt: soll - (s[k] || 0) }))
+    .sort((a, b) => b.fehlt / b.soll - a.fehlt / a.soll);
+}
+function vorschlaege(s, rest, anzahl = 4) {
+  const luecken = tagesLuecken(s); if (!luecken.length) return [];
+  const w = {}; for (const l of luecken) w[l.k] = 1 + l.fehlt / l.soll;
+  const budget = Math.max(rest.kcal, 60);
+  const kand = [];
+  for (const x of GRUND) {
+    const m = MIKRO[x.name];
+    if (!m || !VORSCHLAG_KAT.includes(x.kat) || VORSCHLAG_NICHT.test(x.name) || !x.kcal) continue;
+    let g = stdMenge(x);
+    if (x.kcal * g / 100 > budget) { const g2 = Math.floor(budget * 100 / x.kcal / 5) * 5; if (g2 < g * 0.4 || g2 < 10) continue; g = g2; }
+    const dazu = k => (m[k] || 0) * g / 100;
+    let strafe = 0;
+    for (const [k, , , soll, max] of NAEHR) {
+      const a = dazu(k); if (!a) continue;
+      if (max) strafe += 2 * (Math.max(0, (s[k] || 0) + a - soll) - Math.max(0, (s[k] || 0) - soll)) / soll;
+      const ob = OBERGRENZE[k]; if (ob) strafe += 3 * (Math.max(0, (s[k] || 0) + a - ob) - Math.max(0, (s[k] || 0) - ob)) / ob;
+    }
+    kand.push({ x, g, kcal: x.kcal * g / 100, dazu, strafe });
+  }
+  const bewerte = c => { let n = 0; for (const l of luecken) n += w[l.k] * Math.min(c.dazu(l.k), l.fehlt) / l.soll; return (n - c.strafe) / (1 + c.kcal / 400) * (D.favoriten.includes(c.x.name) || D.zuletzt.includes(c.x.name) ? 1.15 : 1); };
+  const erg = [];
+  while (erg.length < anzahl) {
+    let best = null, bs = 0.05;
+    for (const c of kand) { if (erg.includes(c)) continue; const sc = bewerte(c); if (sc > bs) { bs = sc; best = c; } }
+    if (!best) break;
+    best.score = bs;
+    best.plus = luecken.map(l => ({ name: l.name, pz: Math.round(Math.min(best.dazu(l.k), l.fehlt) / l.soll * 100) })).filter(p => p.pz >= 5).sort((a, b) => b.pz - a.pz).slice(0, 3);
+    erg.push(best);
+    for (const l of luecken) w[l.k] *= 1 - 0.6 * Math.min(1, best.dazu(l.k) / l.fehlt);
+  }
+  return erg;
+}
+/* Karte „Was heute noch fehlt“: größte Lücken + Lebensmittel, die sie in die restlichen Kalorien passend schließen */
+function viewVorschlaege(t, s, z) {
+  if (S.datum !== heute() || !t.eintraege.length) return '';
+  const { s: m, ohne } = mikroSumme(t.eintraege), luecken = tagesLuecken(m);
+  if (!luecken.length) return '';
+  const rest = z.kcal ? Math.round(z.kcal - s.kcal) : 400, liste = vorschlaege(m, { kcal: rest });
+  const zeigen = luecken.filter(l => l.ist < l.soll * 0.9);
+  let h = `<section class="karte" id="vorschlagKarte"><h2>Was heute noch fehlt</h2>
+    <div class="chips" style="margin-bottom:10px">${(zeigen.length ? zeigen : luecken).slice(0, 6).map(l => `<span class="chip">${l.name} <span class="klein">${zahl(Math.round(l.ist / l.soll * 100))} %</span></span>`).join('')}</div>`;
+  if (liste.length) {
+    h += `<p class="klein" style="margin:0">${rest > 0 ? `Passt in deine restlichen ${zahl(rest)} kcal und schließt die Lücken am besten:` : 'Kalorienziel erreicht – nur noch leichte Sachen, die die Lücken am besten schließen:'}</p>`;
+    h += liste.map(v => { const d = esc(v.x.name) + '|' + v.g;
+      return `<div class="zeile2"><button class="wahl" data-a="vorschlag" data-v="${d}"><b>${esc(v.x.name)} · ${mengeText(v.g, v.x.einh)}</b><span class="klein" style="white-space:normal">${zahl(Math.round(v.kcal))} kcal · ${v.plus.map(p => p.name + ' +' + p.pz + ' %').join(', ')}</span></button>
+        <button class="plusk" data-a="vorschlagPlus" data-v="${d}" aria-label="${esc(v.x.name)} eintragen">+</button></div>`; }).join('');
+  } else h += '<p class="klein" style="margin:0">Kein Lebensmittel aus der Liste passt gerade noch in deine Kalorien.</p>';
+  if (ohne) h += `<p class="klein" style="margin:10px 0 0">${ohne} ${ohne === 1 ? 'Eintrag hat' : 'Einträge haben'} keine Vitamin-Daten – die Lücken können kleiner sein.</p>`;
+  return h + '</section>';
+}
 function wochenLeiste(z) {
   const mo = plusTage(S.datum, -((alsDatum(S.datum).getDay() + 6) % 7)), ht = heute(), r = 12.5, u = 2 * Math.PI * r;
   return '<div class="woche" id="woche">' + ['M', 'D', 'M', 'D', 'F', 'S', 'S'].map((b, i) => {
@@ -1397,6 +1457,7 @@ function viewHeute() {
       <span class="wert">${zahl(x.kcal || 0)} kcal</span><button class="weg" data-a="trWeg" data-v="${x.id}" aria-label="Training löschen">×</button></div>`).join('')}</section>`;
   h += viewAnalyse(t, s, z);
   h += viewMikro(t);
+  h += viewVorschlaege(t, s, z);
   h += `<section class="karte gewicht"><label for="kg">Gewicht an diesem Tag</label>
     <input id="kg" inputmode="decimal" placeholder="kg" value="${t.gewicht != null ? zahl(t.gewicht, 1) : ''}"></section>`;
   return h;
@@ -2655,6 +2716,8 @@ const AKTION = {
   rezept(v) { oeffneBau(alsTeile(lies(S.datum).eintraege.filter(e => e.m === v)), null, false); },
   rezWeg(v) { if (confirm(`Mahlzeit „${v}“ löschen? Bereits Eingetragenes bleibt erhalten.`)) { D.rezepte = D.rezepte.filter(r => r.name !== v); sichern(); render(); } },
   reiter(v) { P.reiter = v; P.suche = ''; zeichneDlg(); },
+  vorschlag(v) { const [n, g] = v.split('|'), l = lmNach(n); if (!l) return; oeffne(besteMahlzeit()); P.lm = l; P.g = Number(g); zeichneDlg(); },
+  vorschlagPlus(v) { const [n, g] = v.split('|'), l = lmNach(n); if (!l) return; P = { m: besteMahlzeit() }; fuegeLm(l, Number(g)); toast(`✓ ${l.name} · ${mengeText(Number(g), l.einh)} eingetragen`); },
   plusLm(v) { const l = lmNach(v), g = stdMenge(l); fuegeLm(l, g); toast(`✓ ${l.name} · ${mengeText(g, l.einh)} eingetragen`); zeichneListe(); },
   plusRez(v) { const r = rezNach(v), f = D.mengen['rez:' + v] || 1 / rezPort(r); fuegeRez(r, f); toast(`✓ ${r.name} eingetragen`); zeichneListe(); },
   kopierenDlg() { AKTION.kopieren(P.m); toast('✓ Mahlzeit vom Vortag übernommen'); zeichneListe(); },
