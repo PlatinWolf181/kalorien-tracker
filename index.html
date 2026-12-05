@@ -365,6 +365,7 @@ const GRUND = [
   L('Ketchup', 'Aufstrich & Soße', 105, 1.5, 24, 0.1, 'EL', 15),
   L('Mayonnaise', 'Aufstrich & Soße', 680, 1, 2, 75, 'EL', 15),
   L('Senf', 'Aufstrich & Soße', 90, 6, 6, 4.5, 'TL', 10),
+  L('Sojasoße', 'Aufstrich & Soße', 53, 8.1, 4.1, 0.6, null, 15),
   L('Tomate Frito (Tomatensoße)', 'Aufstrich & Soße', 75, 1.4, 9.4, 3.5),
   L('Sriracha-Soße', 'Aufstrich & Soße', 122, 1.8, 23, 1.3),
   L('Tomatensoße', 'Aufstrich & Soße', 60, 1.7, 8, 2, 'Portion', 150),
@@ -385,6 +386,35 @@ const GRUND = [
   L('Kuchen', 'Süßes & Snacks', 350, 5, 48, 16, 'Stück', 100),
   L('Eis', 'Süßes & Snacks', 210, 3.5, 25, 10, 'Kugel', 60),
   L('Chips', 'Süßes & Snacks', 535, 6, 50, 34, 'Handvoll', 25),
+
+  /* Gewürze & Kräuter: Werte aus USDA SR Legacy (über die FDC-API), Kohlenhydrate ohne Ballaststoffe */
+  L('Salz', 'Gewürze & Kräuter', 0, 0, 0, 0, null, 2),
+  L('Pfeffer, schwarz', 'Gewürze & Kräuter', 251, 10, 39, 3.3, null, 1),
+  L('Pfeffer, weiß', 'Gewürze & Kräuter', 296, 10, 42, 2.1, null, 1),
+  L('Paprikapulver', 'Gewürze & Kräuter', 282, 14, 19, 13, null, 2),
+  L('Chili / Cayennepfeffer', 'Gewürze & Kräuter', 318, 12, 29, 17, null, 1),
+  L('Oregano, getrocknet', 'Gewürze & Kräuter', 265, 9, 26, 4.3, null, 1),
+  L('Thymian, getrocknet', 'Gewürze & Kräuter', 276, 9.1, 27, 7.4, null, 1),
+  L('Basilikum, getrocknet', 'Gewürze & Kräuter', 233, 23, 10, 4.1, null, 1),
+  L('Rosmarin, getrocknet', 'Gewürze & Kräuter', 331, 4.9, 21, 15, null, 1),
+  L('Petersilie, getrocknet', 'Gewürze & Kräuter', 292, 27, 24, 5.5, null, 1),
+  L('Majoran, getrocknet', 'Gewürze & Kräuter', 271, 13, 20, 7, null, 1),
+  L('Dill, getrocknet', 'Gewürze & Kräuter', 253, 20, 42, 4.4, null, 1),
+  L('Salbei, gemahlen', 'Gewürze & Kräuter', 315, 11, 20, 13, null, 1),
+  L('Lorbeerblatt', 'Gewürze & Kräuter', 313, 7.6, 49, 8.4, null, 1),
+  L('Knoblauchpulver', 'Gewürze & Kräuter', 331, 17, 64, 0.7, null, 2),
+  L('Zwiebelpulver', 'Gewürze & Kräuter', 341, 10, 64, 1, null, 2),
+  L('Currypulver', 'Gewürze & Kräuter', 325, 14, 2.6, 14, null, 2),
+  L('Kurkuma', 'Gewürze & Kräuter', 312, 9.7, 44, 3.3, null, 2),
+  L('Zimt', 'Gewürze & Kräuter', 247, 4, 27, 1.2, null, 2),
+  L('Kreuzkümmel', 'Gewürze & Kräuter', 375, 18, 34, 22, null, 1),
+  L('Ingwer, gemahlen', 'Gewürze & Kräuter', 335, 9, 58, 4.2, null, 1),
+  L('Muskatnuss', 'Gewürze & Kräuter', 525, 5.8, 28, 36, null, 1),
+  L('Kümmel', 'Gewürze & Kräuter', 333, 20, 12, 15, null, 1),
+  L('Knoblauch, frisch', 'Gewürze & Kräuter', 149, 6.4, 31, 0.5, null, 3),
+  L('Petersilie, frisch', 'Gewürze & Kräuter', 36, 3, 3, 0.8, null, 5),
+  L('Basilikum, frisch', 'Gewürze & Kräuter', 23, 3.2, 1, 0.6, null, 3),
+  L('Schnittlauch', 'Gewürze & Kräuter', 30, 3.3, 1.8, 0.7, null, 5),
 
   L('Apfelsaft', 'Getränke', 46, 0.1, 11, 0.1, 'Glas', 250, 'ml'),
   L('Orangensaft', 'Getränke', 45, 0.7, 9, 0.2, 'Glas', 250, 'ml'),
@@ -508,6 +538,34 @@ const MIKRO = {
 "Apfelschorle": {bal:0.11,ca:4.4,fe:0.07,mgn:2.75,ph:3.85,kal:55.6,zn:0.01,cu:0.01,mn:0.04,se:0.06,ve:0.01,vc:0.5,b1:0.01,b2:0.01,b3:0.04,b5:0.03,b6:0.01,gesf:0.01,zuk:5.29,salz:0.01},
 "Limonade": {ca:2,fe:0.02,mgn:1,kal:1,zn:0.01,b3:0.02,zuk:10.4,salz:0.03},
 "Isodrink": {ca:2,fe:0.05,mgn:1,kal:10,zn:0.01,cu:0.01,ve:0.57,vc:2.5,b1:0.01,b3:0.85,b6:0.06,b12:0.17,vk:0.2,salz:0.11},
+"Salz": {ca:24,fe:0.33,mgn:1,kal:8,zn:0.1,cu:0.03,mn:0.1,se:0.1,salz:96.9},
+"Pfeffer, schwarz": {bal:25.3,ca:443,fe:9.71,mgn:171,ph:158,kal:1329,zn:1.19,cu:1.33,mn:12.8,se:4.9,va:27,ve:1.04,b1:0.11,b2:0.18,b3:1.14,b5:1.4,b6:0.29,fol:17,vk:164,gesf:1.39,zuk:0.64,salz:0.05},
+"Pfeffer, weiß": {bal:26.2,ca:265,fe:14.3,mgn:90,ph:176,kal:73,zn:1.13,cu:0.91,mn:4.3,se:3.1,vc:21,b1:0.02,b2:0.13,b3:0.21,b6:0.1,fol:10,gesf:0.63,salz:0.01},
+"Paprikapulver": {bal:34.9,ca:229,fe:21.1,mgn:178,ph:314,kal:2280,zn:4.33,cu:0.71,mn:1.59,se:6.3,va:2463,ve:29.1,vc:0.9,b1:0.33,b2:1.23,b3:10.1,b5:2.51,b6:2.14,fol:49,vk:80.3,gesf:2.14,zuk:10.3,salz:0.17},
+"Chili / Cayennepfeffer": {bal:27.2,ca:148,fe:7.8,mgn:152,ph:293,kal:2014,zn:2.48,cu:0.37,mn:2,se:8.8,va:2081,ve:29.8,vc:76.4,b1:0.33,b2:0.92,b3:8.7,b6:2.45,fol:106,vk:80.3,gesf:3.26,zuk:10.3,salz:0.08},
+"Oregano, getrocknet": {bal:42.5,ca:1597,fe:36.8,mgn:270,ph:148,kal:1260,zn:2.69,cu:0.63,mn:4.99,se:4.5,va:85,ve:18.3,vc:2.3,b1:0.18,b2:0.53,b3:4.64,b5:0.92,b6:1.04,fol:237,vk:622,gesf:1.55,zuk:4.09,salz:0.06},
+"Thymian, getrocknet": {bal:37,ca:1890,fe:124,mgn:220,ph:201,kal:814,zn:6.18,cu:0.86,mn:7.87,se:4.6,va:190,ve:7.48,vc:50,b1:0.51,b2:0.4,b3:4.94,b6:0.55,fol:274,vk:1715,gesf:2.73,zuk:1.71,salz:0.14},
+"Basilikum, getrocknet": {bal:37.7,ca:2240,fe:89.8,mgn:711,ph:274,kal:2630,zn:7.1,cu:2.1,mn:9.8,se:3,va:37,ve:10.7,vc:0.8,b1:0.08,b2:1.2,b3:4.9,b5:0.84,b6:1.34,fol:310,vk:1715,gesf:2.16,zuk:1.71,salz:0.19},
+"Rosmarin, getrocknet": {bal:42.6,ca:1280,fe:29.3,mgn:220,ph:70,kal:955,zn:3.23,cu:0.55,mn:1.87,se:4.6,va:156,vc:61.2,b1:0.51,b2:0.43,b3:1,b6:1.74,fol:307,gesf:7.37,salz:0.13},
+"Petersilie, getrocknet": {bal:26.7,ca:1140,fe:22,mgn:400,ph:436,kal:2683,zn:5.44,cu:0.78,mn:9.81,se:14.1,va:97,ve:8.96,vc:125,b1:0.2,b2:2.38,b3:9.94,b5:1.06,b6:0.9,fol:180,vk:1360,gesf:1.38,zuk:7.27,salz:1.13},
+"Majoran, getrocknet": {bal:40.3,ca:1990,fe:82.7,mgn:346,ph:306,kal:1522,zn:3.6,cu:1.13,mn:5.43,se:4.5,va:403,ve:1.69,vc:51.4,b1:0.29,b2:0.32,b3:4.12,b6:1.19,fol:274,vk:622,gesf:0.53,zuk:4.09,salz:0.19},
+"Dill, getrocknet": {bal:13.6,ca:1784,fe:48.8,mgn:451,ph:543,kal:3308,zn:3.3,cu:0.49,mn:3.95,va:293,vc:50,b1:0.42,b2:0.28,b3:2.81,b6:1.71,gesf:0.23,salz:0.52},
+"Salbei, gemahlen": {bal:40.3,ca:1652,fe:28.1,mgn:428,ph:91,kal:1070,zn:4.7,cu:0.76,mn:3.13,se:3.7,va:295,ve:7.48,vc:32.4,b1:0.75,b2:0.34,b3:5.72,b6:2.69,fol:274,vk:1715,gesf:7.03,zuk:1.71,salz:0.03},
+"Lorbeerblatt": {bal:26.3,ca:834,fe:43,mgn:120,ph:113,kal:529,zn:3.7,cu:0.42,mn:8.17,se:2.8,va:309,vc:46.5,b1:0.01,b2:0.42,b3:2.01,b6:1.74,fol:180,gesf:2.28,salz:0.06},
+"Knoblauchpulver": {bal:9,ca:79,fe:5.65,mgn:77,ph:414,kal:1193,zn:2.99,cu:0.53,mn:0.98,se:23.9,ve:0.67,vc:1.2,b1:0.44,b2:0.14,b3:0.8,b5:0.74,b6:1.65,fol:47,vk:0.4,gesf:0.25,zuk:2.43,salz:0.15},
+"Zwiebelpulver": {bal:15.2,ca:384,fe:3.9,mgn:113,ph:322,kal:985,zn:4.05,cu:0.59,mn:1.3,se:14.3,ve:0.27,vc:23.4,b1:0.46,b2:0.08,b3:0.32,b5:0.73,b6:0.72,fol:64,vk:4.1,gesf:0.22,zuk:6.63,salz:0.18},
+"Currypulver": {bal:53.2,ca:525,fe:19.1,mgn:255,ph:367,kal:1170,zn:4.7,cu:1.2,mn:8.3,se:40.3,va:1,ve:25.2,vc:0.7,b1:0.18,b2:0.2,b3:3.26,b5:1.07,b6:0.11,fol:56,vk:99.8,gesf:1.65,zuk:2.76,salz:0.13},
+"Kurkuma": {bal:22.7,ca:168,fe:55,mgn:208,ph:299,kal:2080,zn:4.5,cu:1.3,mn:19.8,se:6.2,ve:4.43,vc:0.7,b1:0.06,b2:0.15,b3:1.35,b5:0.54,b6:0.11,fol:20,vk:13.4,gesf:1.84,zuk:3.21,salz:0.07},
+"Zimt": {bal:53.1,ca:1002,fe:8.32,mgn:60,ph:64,kal:431,zn:1.83,cu:0.34,mn:17.5,se:3.1,va:15,ve:2.32,vc:3.8,b1:0.02,b2:0.04,b3:1.33,b5:0.36,b6:0.16,fol:6,vk:31.2,gesf:0.35,zuk:2.17,salz:0.03},
+"Kreuzkümmel": {bal:10.5,ca:931,fe:66.4,mgn:366,ph:499,kal:1788,zn:4.8,cu:0.87,mn:3.33,se:5.2,va:64,ve:3.33,vc:7.7,b1:0.63,b2:0.33,b3:4.58,b6:0.44,fol:10,vk:5.4,gesf:1.54,zuk:2.25,salz:0.42},
+"Ingwer, gemahlen": {bal:14.1,ca:114,fe:19.8,mgn:214,ph:168,kal:1320,zn:3.64,cu:0.48,mn:33.3,se:55.8,va:2,vc:0.7,b1:0.05,b2:0.17,b3:9.62,b5:0.48,b6:0.63,fol:13,vk:0.8,gesf:2.6,zuk:3.39,salz:0.07},
+"Muskatnuss": {bal:20.8,ca:184,fe:3.04,mgn:183,ph:213,kal:350,zn:2.15,cu:1.03,mn:2.9,se:1.6,va:5,vc:3,b1:0.35,b2:0.06,b3:1.3,b6:0.16,fol:76,gesf:25.9,zuk:2.99,salz:0.04},
+"Kümmel": {bal:38,ca:689,fe:16.2,mgn:258,ph:568,kal:1351,zn:5.5,cu:0.91,mn:1.3,se:12.1,va:18,ve:2.5,vc:21,b1:0.38,b2:0.38,b3:3.61,b6:0.36,fol:10,gesf:0.62,zuk:0.64,salz:0.04},
+"Knoblauch, frisch": {bal:2.1,ca:181,fe:1.7,mgn:25,ph:153,kal:401,zn:1.16,cu:0.3,mn:1.67,se:14.2,ve:0.08,vc:31.2,b1:0.2,b2:0.11,b3:0.7,b5:0.6,b6:1.24,fol:3,vk:1.7,gesf:0.09,zuk:1,salz:0.04},
+"Petersilie, frisch": {bal:3.3,ca:138,fe:6.2,mgn:50,ph:58,kal:554,zn:1.07,cu:0.15,mn:0.16,se:0.1,va:421,ve:0.75,vc:133,b1:0.09,b2:0.1,b3:1.31,b5:0.4,b6:0.09,fol:152,vk:1640,gesf:0.13,zuk:0.85,salz:0.14},
+"Basilikum, frisch": {bal:1.6,ca:177,fe:3.17,mgn:64,ph:56,kal:295,zn:0.81,cu:0.39,mn:1.15,se:0.3,va:264,ve:0.8,vc:18,b1:0.03,b2:0.08,b3:0.9,b5:0.21,b6:0.16,fol:68,vk:415,gesf:0.04,zuk:0.3,salz:0.01},
+"Schnittlauch": {bal:2.5,ca:92,fe:1.6,mgn:42,ph:58,kal:296,zn:0.56,cu:0.16,mn:0.37,se:0.9,va:218,ve:0.21,vc:58.1,b1:0.08,b2:0.12,b3:0.65,b5:0.32,b6:0.14,fol:105,vk:213,gesf:0.15,zuk:1.85,salz:0.01},
+"Sojasoße": {bal:0.8,ca:33,fe:1.45,mgn:74,ph:166,kal:435,zn:0.87,cu:0.04,mn:1.02,se:0.5,b1:0.03,b2:0.17,b3:2.2,b5:0.3,b6:0.15,fol:14,gesf:0.07,zuk:0.4,salz:13.73},
 };
 /*MIKRO_ENDE*/
 /* [Schlüssel, Name, Einheit, Tagesbedarf Mann (DGE-Richtwerte), 1 = Höchstwert, Gruppe] */
@@ -1708,6 +1766,7 @@ function zeichneDlg() {
   if (P.supp) return zeichneSupp();
   if (P.eigen) return zeichneEigen();
   if (P.code) return zeichneCode();
+  if (P.netzP) return zeichneNetzProdukt();
   if (P.schnell) return zeichneSchnell();
   if (P.bau) return zeichneBau();
   if (P.rez) return zeichneRezMenge();
@@ -1749,8 +1808,8 @@ function zeichneListe() {
   let h = '';
   if (P.suche.trim()) {
     const q = norm(P.suche.trim());
-    h = D.rezepte.filter(r => norm(r.name).includes(q)).map(rezZeile).join('') + alleLM().filter(x => norm(x.name + ' ' + (x.marke || '')).includes(q)).map(lmZeile).join('')
-      || leer('Nichts gefunden. Unter Nahrungsmittel → Eigene kannst du es selbst anlegen.');
+    h = (D.rezepte.filter(r => norm(r.name).includes(q)).map(rezZeile).join('') + alleLM().filter(x => norm(x.name + ' ' + (x.marke || '')).includes(q)).map(lmZeile).join('')
+      || leer('In deiner Liste nichts gefunden.')) + `<div id="netz">${netzHtml()}</div>`;
   } else if (P.reiter === 'alle') {
     h = kachelReihe([['code', 'barcode', 'Strichcode einscannen'], ['schnell', 'blitz', 'Schnell hinzufügen']]);
     const verlauf = D.zuletzt.map(n => n.startsWith('rez:') ? { r: rezNach(n.slice(4)) } : { l: lmNach(n) }).filter(x => x.r || x.l);
@@ -2122,14 +2181,70 @@ async function eanSuche(roh) {
   }
   if (!erg()) return;
   if (!p) { erg().innerHTML = eanForm(code, null, 'Dieses Produkt kennt Open Food Facts nicht. Trag die Werte von der Packung ein, dann erkennt die App es beim nächsten Scan.'); return; }
-  const n = p.nutriments || {}, w = x => x == null || x === '' || isNaN(Number(x)) ? null : Math.round(Number(x) * 10) / 10;
-  const kcal = n['energy-kcal_100g'] != null ? n['energy-kcal_100g'] : (n['energy_100g'] != null ? n['energy_100g'] / 4.184 : null);
-  const marke = (p.brands || '').split(',')[0].trim(), titel = (p.product_name_de || p.product_name || '').trim();
-  const name = ((marke && !titel.toLowerCase().includes(marke.toLowerCase()) ? marke + ' ' : '') + titel).trim();
-  const v = { name, marke, kcal: w(kcal), e: w(n.proteins_100g), k: w(n.carbohydrates_100g), f: w(n.fat_100g),
-    zuk: w(n.sugars_100g), gesf: w(n['saturated-fat_100g']), bal: w(n.fiber_100g), salz: n.salt_100g == null || isNaN(Number(n.salt_100g)) ? null : Math.round(Number(n.salt_100g) * 100) / 100 };
-  const fehlt = [v.kcal, v.e, v.k, v.f].some(x => x == null);
+  const v = offWerte(p), fehlt = [v.kcal, v.e, v.k, v.f].some(x => x == null);
   erg().innerHTML = eanForm(code, v, 'Gefunden bei Open Food Facts. ' + (fehlt ? 'Einige Werte fehlen, bitte von der Packung ergänzen.' : 'Kurz mit der Packung vergleichen, dann speichern.'));
+}
+/* Werte eines Open-Food-Facts-Produkts in die Form der App bringen (je 100 g) */
+function offWerte(p) {
+  const n = p.nutriments || {}, zahlOk = x => x != null && x !== '' && !isNaN(Number(x)), w = x => zahlOk(x) ? Math.round(Number(x) * 10) / 10 : null;
+  const kcal = zahlOk(n['energy-kcal_100g']) ? n['energy-kcal_100g'] : (zahlOk(n['energy_100g']) ? n['energy_100g'] / 4.184 : null);
+  const marke = String(p.brands || '').split(',')[0].trim(), titel = (p.product_name_de || p.product_name || '').trim();
+  const name = ((marke && !titel.toLowerCase().includes(marke.toLowerCase()) ? marke + ' ' : '') + titel).trim();
+  /* Salz fehlt oft, Natrium steht dann trotzdem da: Salz = Natrium × 2,5 */
+  const salz = zahlOk(n.salt_100g) ? Number(n.salt_100g) : zahlOk(n.sodium_100g) ? Number(n.sodium_100g) * 2.5 : null;
+  return { name, marke, kcal: w(kcal), e: w(n.proteins_100g), k: w(n.carbohydrates_100g), f: w(n.fat_100g),
+    zuk: w(n.sugars_100g), gesf: w(n['saturated-fat_100g']), bal: w(n.fiber_100g), salz: salz == null ? null : Math.round(salz * 100) / 100 };
+}
+/* ---------- Internetsuche nach Namen: Open Food Facts findet die Produkte, die Nährwerte kommen in einem zweiten Abruf ---------- */
+async function netzSuche() {
+  const q = P.suche.trim(); if (!q) return;
+  P.netz = { q, status: 'laedt', liste: [] }; zeichneNetz();
+  const aktuell = () => P && P.netz && P.netz.q === q;
+  try {
+    /* nur Produkte mit ausgefüllter Nährwerttabelle; die Werte dann einzeln abrufen (die Sammel-Suche sperrt Open Food Facts oft) */
+    const s = await fetch('https://search.openfoodfacts.org/search?q=' + encodeURIComponent(q) + '&page_size=50&langs=de&fields=code,states_tags');
+    if (s.status === 429) { if (!aktuell()) return; P.netz = { q, status: 'gebremst', liste: [] }; zeichneNetz(); return; }
+    if (!s.ok) throw new Error('suche ' + s.status);
+    const codes = ((await s.json()).hits || []).filter(h => /^\d{4,14}$/.test(h.code || '') && (h.states_tags || []).includes('en:nutrition-facts-completed'))
+      .map(h => h.code).slice(0, 10);
+    /* höchstens 10 Abrufe, je 5 auf einmal: Open Food Facts bremst sonst mit „zu viele Anfragen“ (429) */
+    let gebremst = false; const prods = [];
+    const hole = c => fetch(`https://world.openfoodfacts.org/api/v2/product/${c}.json?fields=product_name,product_name_de,brands,nutriments`)
+      .then(r => { if (r.status === 429) gebremst = true; return r.ok ? r.json() : null; }).then(j => j && j.status === 1 && j.product ? j.product : null).catch(() => null);
+    for (let i = 0; i < codes.length; i += 5) prods.push(...await Promise.all(codes.slice(i, i + 5).map(hole)));
+    if (codes.length && prods.every(p => !p)) { if (!aktuell()) return; P.netz = { q, status: gebremst ? 'gebremst' : 'fehler', liste: [] }; zeichneNetz(); return; }
+    const liste = [], gesehen = new Set();
+    prods.forEach((p, i) => {
+      if (!p) return;
+      const v = offWerte(p), schl = [v.name.toLowerCase(), v.kcal, v.e, v.k, v.f].join('|');
+      if (!v.name || v.kcal == null || gesehen.has(schl)) return; /* ohne Kalorien nutzlos, gleiche Werte nur einmal */
+      gesehen.add(schl); liste.push({ code: codes[i], v });
+    });
+    if (!aktuell()) return; /* inzwischen etwas anderes gesucht oder Fenster zu */
+    P.netz = { q, status: 'fertig', liste: liste.slice(0, 25) };
+  } catch (e) {
+    if (!aktuell()) return;
+    P.netz = { q, status: 'fehler', liste: [] };
+  }
+  zeichneNetz();
+}
+function netzHtml() {
+  const q = P.suche.trim(), n = P.netz && P.netz.q === q ? P.netz : null, z1 = x => x == null ? '–' : zahl(x, 1);
+  const knopf = `<button class="knopf2" data-a="netzSuche" style="width:100%;margin-top:12px">🌐 „${esc(q)}“ im Internet suchen</button>`;
+  if (!n) return knopf;
+  if (n.status === 'laedt') return '<p class="klein" style="margin-top:14px">Suche bei Open Food Facts …</p>';
+  if (n.status === 'fehler') return '<p class="warn" style="margin-top:14px">Keine Verbindung zu Open Food Facts. Bist du online?</p>' + knopf;
+  if (n.status === 'gebremst') return '<p class="warn" style="margin-top:14px">Open Food Facts bremst gerade, weil zu viele Anfragen kamen. Versuch es in einer Minute nochmal.</p>' + knopf;
+  if (!n.liste.length) return '<p class="klein" style="margin-top:14px">Im Internet nichts mit Nährwerten gefunden. Unter Nahrungsmittel → Eigene kannst du es selbst anlegen.</p>';
+  return '<div class="liste-kopf">Aus dem Internet (Open Food Facts, je 100 g)</div>' + n.liste.map((x, i) => `<div class="zeile2"><button class="wahl" data-a="netzWahl" data-v="${i}"><b>${esc(x.v.name)}</b><span class="klein">${zahl(Math.round(x.v.kcal))} kcal · E ${z1(x.v.e)} / K ${z1(x.v.k)} / F ${z1(x.v.f)}${x.v.salz != null ? ' · Salz ' + zahl(x.v.salz, 2) + ' g' : ''}</span></button></div>`).join('');
+}
+function zeichneNetz() { const el = $('netz'); if (el) el.innerHTML = netzHtml(); }
+/* Ein Treffer aus dem Internet: Werte prüfen, als eigenes Nahrungsmittel speichern, dann Menge eingeben */
+function zeichneNetzProdukt() {
+  const x = P.netzP, lokal = D.eigene.find(l => l.ean === x.code), fehlt = [x.v.e, x.v.k, x.v.f].some(w => w == null);
+  dlg.innerHTML = `<div class="dlg voll"><div class="dlg-kopf"><button class="knopf2" data-a="zurueck">‹ Zurück</button><h2>Aus dem Internet</h2><span style="width:60px"></span></div>
+    <div class="liste">${lokal ? eanForm(x.code, lokal, 'Schon gespeichert. Werte prüfen und weiter.', true)
+      : eanForm(x.code, x.v, 'Gefunden bei Open Food Facts. ' + (fehlt ? 'Einige Werte fehlen, bitte ergänzen.' : 'Werte kurz prüfen, dann speichern.'))}</div></div>`;
 }
 /* ---------- Nährwerttabelle per Foto (Texterkennung läuft im Browser, das Foto verlässt das Gerät nicht) ---------- */
 const OCR_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
@@ -2542,7 +2657,9 @@ const AKTION = {
     S.tab = 'heute'; S.datum = heute(); render();
     const f = $('kg'); f.scrollIntoView({ block: 'center' }); f.focus();
   },
-  zurueck() { P.lm = null; P.rez = null; P.schnell = false; P.code = null; zeichneDlg(); },
+  zurueck() { P.lm = null; P.rez = null; P.schnell = false; P.code = null; P.netzP = null; zeichneDlg(); },
+  netzSuche() { netzSuche(); },
+  netzWahl(v) { const x = P.netz && P.netz.liste[Number(v)]; if (x) { P.netzP = x; zeichneDlg(); } },
   code() { P.code = {}; zeichneDlg(); if (matchMedia('(hover:hover)').matches) $('eanFeld').focus(); },
   kamera() { starteKamera(); },
   eanSuche() { eanSuche($('eanFeld').value); },
@@ -2667,7 +2784,7 @@ document.addEventListener('submit', ev => {
     if (Object.keys(ex).length) neu.mikro = { ...ex, teil: 1 };
     const i = alt ? D.eigene.findIndex(x => x.name === alt) : -1;
     if (i >= 0) D.eigene[i] = neu; else D.eigene.unshift(neu);
-    sichern(); P.code = null; P.eigen = null; P.lm = neu; P.g = stdMenge(neu); zeichneDlg(); toast(alt ? '✓ Geändert' : '✓ Gespeichert');
+    sichern(); P.code = null; P.eigen = null; P.netzP = null; P.lm = neu; P.g = stdMenge(neu); zeichneDlg(); toast(alt ? '✓ Geändert' : '✓ Gespeichert');
     return;
   }
   if (ev.target.id === 'fSchnell') {
