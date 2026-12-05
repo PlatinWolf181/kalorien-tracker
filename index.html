@@ -1754,6 +1754,33 @@ const dlg = $('dlg');
 dlg.addEventListener('close', () => stopKamera());
 /* Esc-Taste: ungespeicherte Mahlzeit nicht einfach verwerfen */
 dlg.addEventListener('cancel', ev => { if (!bauVerlassenOk()) ev.preventDefault(); });
+
+/* ---------- Neue Version von selbst laden ----------
+   Kommt die App wieder in den Vordergrund, fragt sie den Server, ob index.html neuer ist als die geladene Seite
+   (Last-Modified, GitHub Pages schickt das mit). Wenn ja, lädt sie neu, aber nie bei offenem Fenster oder mitten
+   in einer Eingabe: dann erst, wenn das Fenster zu ist. Einträge sind da schon gespeichert. */
+const geladenAm = Date.parse(document.lastModified) || Date.now();
+let versionGeprueft = 0, versionWartet = false;
+function sicherNeuladen() {
+  const a = document.activeElement;
+  if (dlg.open || (a && a.matches && a.matches('input, textarea, select, [contenteditable]'))) { versionWartet = true; return; }
+  try { sessionStorage.setItem('kalorien-neu', '1'); } catch (e) { /* ohne Hinweis nach dem Neuladen */ }
+  location.reload();
+}
+async function versionPruefen() {
+  if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+  if (versionWartet) return sicherNeuladen();
+  if (Date.now() - versionGeprueft < 60000) return; /* höchstens einmal pro Minute fragen */
+  versionGeprueft = Date.now();
+  try {
+    const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
+    const neu = Date.parse(r.headers.get('Last-Modified') || '');
+    if (r.ok && neu > geladenAm + 1000) sicherNeuladen();
+  } catch (e) { /* offline: beim nächsten Mal */ }
+}
+document.addEventListener('visibilitychange', versionPruefen);
+window.addEventListener('focus', versionPruefen);
+dlg.addEventListener('close', () => { if (versionWartet) setTimeout(sicherNeuladen, 300); });
 let P = null;
 function oeffne(m, fab) {
   P = { m, fab, suche: '', reiter: 'alle', kat: D.favoriten.length ? 'Favoriten' : KATEGORIEN[0], lm: null, edit: null, g: null, schnell: false };
@@ -2898,6 +2925,7 @@ if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWor
 if (cloudAn()) fbBereit().catch(() => { cloud.status = navigator.onLine ? 'fehler' : 'offline'; cloud.fehler = 'Der Cloud-Abgleich konnte nicht geladen werden.'; render(); });
 render();
 geteiltesFoto();
+try { if (sessionStorage.getItem('kalorien-neu')) { sessionStorage.removeItem('kalorien-neu'); setTimeout(() => toast('✓ App aktualisiert'), 400); } } catch (e) { /* kein Sitzungsspeicher */ }
 </script>
 </body>
 </html>
