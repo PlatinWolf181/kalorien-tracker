@@ -566,6 +566,13 @@ const MIKRO = {
 "Basilikum, frisch": {bal:1.6,ca:177,fe:3.17,mgn:64,ph:56,kal:295,zn:0.81,cu:0.39,mn:1.15,se:0.3,va:264,ve:0.8,vc:18,b1:0.03,b2:0.08,b3:0.9,b5:0.21,b6:0.16,fol:68,vk:415,gesf:0.04,zuk:0.3,salz:0.01},
 "Schnittlauch": {bal:2.5,ca:92,fe:1.6,mgn:42,ph:58,kal:296,zn:0.56,cu:0.16,mn:0.37,se:0.9,va:218,ve:0.21,vc:58.1,b1:0.08,b2:0.12,b3:0.65,b5:0.32,b6:0.14,fol:105,vk:213,gesf:0.15,zuk:1.85,salz:0.01},
 "Sojasoße": {bal:0.8,ca:33,fe:1.45,mgn:74,ph:166,kal:435,zn:0.87,cu:0.04,mn:1.02,se:0.5,b1:0.03,b2:0.17,b3:2.2,b5:0.3,b6:0.15,fol:14,gesf:0.07,zuk:0.4,salz:13.73},
+/* nachgetragen 12.12.2026: Kaisergemüse = ⅓ Brokkoli + ⅓ Blumenkohl + ⅓ Möhre; Whey Kirsche wie Whey, Tomate Frito wie Tomatensoße (Schätzung) */
+"Kaisergemüse (TK)": {bal:2.47,ca:34,fe:0.48,mgn:16,ph:48.3,kal:312,zn:0.31,cu:0.05,mn:0.17,se:1.07,va:289,ve:0.51,vc:47.8,b1:0.06,b2:0.08,b3:0.71,b5:0.5,b6:0.17,fol:46.3,vk:43.6,gesf:0.09,zuk:2.78,salz:0.11},
+"Rühls Bestes Whey Konzentrat Kirsche": {bal:3.1,ca:469,fe:1.13,mgn:195,ph:1321,kal:500,zn:6.18,cu:0.05,se:26.7,b1:0.61,b2:2.02,b3:1.14,b5:5.52,b6:0.61,fol:33,b12:2.45,gesf:0.78,salz:0.39},
+"Tomate Frito (Tomatensoße)": {bal:1.8,ca:26,fe:0.73,mgn:18,ph:34,kal:320,zn:0.2,cu:0.08,mn:0.13,se:1.4,va:31,ve:2.4,vc:2,b1:0.02,b2:0.06,b3:3.92,b5:0.08,b6:0.17,fol:13,vk:13.9,gesf:0.22,zuk:4.91,salz:1.09},
+"Putenhackfleisch 9,8 % Fett, roh": {ca:21,fe:1.17,mgn:21,ph:193,kal:213,zn:2.53,cu:0.11,mn:0.01,se:19,va:22,ve:0.11,vd:0.4,b1:0.07,b2:0.19,b3:5.42,b5:1,b6:0.35,fol:7,b12:1.2,gesf:2.17,o3:13,salz:0.17},
+"Sriracha-Soße": {bal:2.2,ca:18,fe:1.64,mgn:16,ph:46,kal:321,zn:0.24,cu:0.06,mn:0.15,se:0.4,va:129,ve:4.8,vc:26.9,b1:0.08,b2:0.22,b3:1.25,b5:0.38,b6:0.46,fol:22,vk:10.9,zuk:15.1,salz:5.31},
+"ESN Designer Rice Pudding (Pulver)": {bal:2.4,ca:10,fe:0.35,mgn:35,ph:98,kal:76,zn:0.8,cu:0.13,mn:1.2,se:15.1,ve:0.11,b1:0.14,b2:0.02,b3:2.59,b5:0.82,b6:0.44,fol:4,gesf:0.39,zuk:0.12},
 };
 /*MIKRO_ENDE*/
 /* [Schlüssel, Name, Einheit, Tagesbedarf Mann (DGE-Richtwerte), 1 = Höchstwert, Gruppe] */
@@ -1020,14 +1027,18 @@ function mikroWert(e, k) {
   return (mikroVonLM(e)[k] || 0) * e.g / 100;
 }
 function mikroSumme(liste) {
-  const s = {}; let ohne = 0;
+  const s = {}, fehlen = new Set(); let ohne = 0;
+  const lueckeIn = x => { const m = mikroVonLM(x); if (!m || m.teil) fehlen.add(x.name); };
   for (const e of liste) {
+    if (e.schnell) fehlen.add(e.name || 'Schnelleintrag'); else if (e.teile) e.teile.forEach(lueckeIn); else lueckeIn(e);
     if (!hatMikro(e)) { ohne++; continue; }
     if (!e.teile && mikroVonLM(e).teil) ohne++; /* nur Packungsangaben: Vitamine fehlen */
     for (const [k] of NAEHR) { const v = mikroWert(e, k); if (v) s[k] = (s[k] || 0) + v; }
   }
-  return { s, ohne };
+  return { s, ohne, fehlen: [...fehlen] };
 }
+/* Hinweis, welche Einträge/Zutaten keine Vitamin-Daten haben (zählen als 0) */
+const fehlenText = fehlen => fehlen.length ? `<b style="color:var(--warn)">Ohne Vitamin-Daten (zählen als 0):</b> ${fehlen.slice(0, 8).map(esc).join(', ')}${fehlen.length > 8 ? ` und ${fehlen.length - 8} weitere` : ''}. ` : '';
 const rezNach = name => D.rezepte.find(r => r.name === name);
 /* Macht aus den Einträgen einer Mahlzeit flache Rezept-Teile (Rezepte werden aufgelöst, Schnelleinträge fallen raus) */
 function alsTeile(liste) {
@@ -1302,7 +1313,7 @@ function viewAnalyse(t, s, z) {
 /* Tagesbilanz Vitamine & Mineralstoffe */
 function viewMikro(t) {
   if (!t.eintraege.length) return '';
-  const { s, ohne } = mikroSumme(t.eintraege);
+  const { s, fehlen } = mikroSumme(t.eintraege);
   const gruppen = [['V', 'Vitamine'], ['M', 'Mineralstoffe'], ['O', 'Omega-3-Fettsäuren'], ['X', 'Sport'], ['S', 'Ballaststoffe, Zucker & Co.']];
   let h = '<section class="karte"><h2>Vitamine & Mineralstoffe</h2>';
   for (const [g, gt] of gruppen) {
@@ -1314,7 +1325,7 @@ function viewMikro(t) {
     }
     h += '</div>';
   }
-  h += `<p class="klein" style="margin:12px 0 0">${ohne ? `${ohne} ${ohne === 1 ? 'Eintrag' : 'Einträge'} ohne Vitamin-Daten (Schnelleinträge, eigene Lebensmittel). ` : ''}Werte aus der USDA-Datenbank, Tagesbedarf: DGE-Richtwerte für Männer. Antippen der Tagesanalyse oben zeigt, welches Gericht wie viel liefert.</p></section>`;
+  h += `<p class="klein" style="margin:12px 0 0">${fehlenText(fehlen)}Werte aus der USDA-Datenbank (US-Agrarministerium, Labor-Durchschnittswerte je 100 g), Tagesbedarf: DGE-Richtwerte für Männer. Antippen der Tagesanalyse oben zeigt, welches Gericht wie viel liefert.</p></section>`;
   return h;
 }
 /* Obergrenzen (EFSA), ab denen nichts mehr dazukommen soll */
@@ -1362,7 +1373,7 @@ function vorschlaege(s, rest, anzahl = 4) {
 /* Karte „Was heute noch fehlt“: größte Lücken + Lebensmittel, die sie in die restlichen Kalorien passend schließen */
 function viewVorschlaege(t, s, z) {
   if (S.datum !== heute() || !t.eintraege.length) return '';
-  const { s: m, ohne } = mikroSumme(t.eintraege), luecken = tagesLuecken(m);
+  const { s: m, fehlen } = mikroSumme(t.eintraege), luecken = tagesLuecken(m);
   if (!luecken.length) return '';
   const rest = z.kcal ? Math.round(z.kcal - s.kcal) : 400, liste = vorschlaege(m, { kcal: rest });
   const zeigen = luecken.filter(l => l.ist < l.soll * 0.9);
@@ -1374,7 +1385,7 @@ function viewVorschlaege(t, s, z) {
       return `<div class="zeile2"><button class="wahl" data-a="vorschlag" data-v="${d}"><b>${esc(v.x.name)} · ${mengeText(v.g, v.x.einh)}</b><span class="klein" style="white-space:normal">${zahl(Math.round(v.kcal))} kcal · ${v.plus.map(p => p.name + ' +' + p.pz + ' %').join(', ')}</span></button>
         <button class="plusk" data-a="vorschlagPlus" data-v="${d}" aria-label="${esc(v.x.name)} eintragen">+</button></div>`; }).join('');
   } else h += '<p class="klein" style="margin:0">Kein Lebensmittel aus der Liste passt gerade noch in deine Kalorien.</p>';
-  if (ohne) h += `<p class="klein" style="margin:10px 0 0">${ohne} ${ohne === 1 ? 'Eintrag hat' : 'Einträge haben'} keine Vitamin-Daten – die Lücken können kleiner sein.</p>`;
+  if (fehlen.length) h += `<p class="klein" style="margin:10px 0 0">${fehlenText(fehlen)}Die Lücken können deshalb kleiner sein.</p>`;
   return h + '</section>';
 }
 function wochenLeiste(z) {

@@ -63,6 +63,9 @@ const WAHL = {
   'Basilikum, frisch': 172232,
   'Schnittlauch': 169994,
   'Sojasoße': 174277,
+  'Putenhackfleisch 9,8 % Fett, roh': 172850, 'Sriracha-Soße': 171186, 'ESN Designer Rice Pudding (Pulver)': 169714,
+  'Rühls Bestes Whey Konzentrat Kirsche': 173180, 'Tomate Frito (Tomatensoße)': 171192,
+  /* Kaisergemüse (TK) steht NICHT hier: in index.html als ⅓ Brokkoli + ⅓ Blumenkohl + ⅓ Möhre gemischt, nach dem Erzeugen wieder einfügen */
   'Apfelsaft': 173933, 'Orangensaft': 169098, 'Apfelschorle': 173933, 'Limonade': 173205, 'Isodrink': 171923,
 };
 const FAKTOR = { 'Apfelschorle': 0.55 };
