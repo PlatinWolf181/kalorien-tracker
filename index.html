@@ -2279,7 +2279,7 @@ async function eanSuche(roh) {
     return;
   }
   if (!erg()) return;
-  if (!p) { erg().innerHTML = eanForm(code, null, 'Dieses Produkt kennt Open Food Facts nicht. Trag die Werte von der Packung ein, dann erkennt die App es beim nächsten Scan.'); return; }
+  if (!p) { erg().innerHTML = eanForm(code, null, 'Dieses Produkt kennt Open Food Facts nicht. Fotografier die Nährwerttabelle (oder tipp die Werte ab) – danach erkennt die App es bei jedem weiteren Scan, auch am PC.', false, true); return; }
   const v = offWerte(p), fehlt = [v.kcal, v.e, v.k, v.f].some(x => x == null);
   erg().innerHTML = eanForm(code, v, 'Gefunden bei Open Food Facts. ' + (fehlt ? 'Einige Werte fehlen, bitte von der Packung ergänzen.' : 'Kurz mit der Packung vergleichen, dann speichern.'));
 }
@@ -2458,13 +2458,13 @@ async function fotoAuslesen(datei) {
       : 'Vergleich sie kurz mit der Packung, dann speichern.'), !passt || fehlt.length > 0 || w.korrigiert);
   const n = $('fEan').querySelector('[name=name]'); if (n && !n.value) n.focus();
 }
-function eanForm(code, v, text, gespeichert) {
+function eanForm(code, v, text, gespeichert, unbekannt) {
   v = v || {};
   const wert = x => x == null ? '' : zahl(x, 1);
   const ex = k => v[k] != null ? v[k] : v.mikro && v.mikro.teil && v.mikro[k] != null ? v.mikro[k] : null;
   return `<form id="fEan" data-ean="${code}" ${gespeichert ? `data-alt="${esc(v.name)}"` : ''} style="margin-top:14px">
     <p class="klein" style="margin-top:0">${esc(text)}</p>
-    <div style="margin-bottom:12px"><button type="button" class="knopf2" data-a="ocrFoto" style="width:100%">📷 Foto der Nährwerttabelle auslesen</button>
+    <div style="margin-bottom:12px"><button type="button" class="${unbekannt ? 'knopf' : 'knopf2'}" data-a="ocrFoto" style="width:100%">📷 ${unbekannt ? 'Nährwerttabelle fotografieren – Werte werden ausgelesen' : 'Foto der Nährwerttabelle auslesen'}</button>
       <input type="file" id="ocrDatei" accept="image/*" capture="environment" hidden>
       <p class="klein" id="ocrStatus" style="margin:8px 0 0" hidden></p></div>
     <label class="feld"><span>Name</span><input name="name" required maxlength="60" value="${esc(v.name || '')}"></label>
