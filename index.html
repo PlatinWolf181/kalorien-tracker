@@ -1102,7 +1102,28 @@ function ziele(datum, modus) {
   const erg = { kcal, proz, tz, k: gramm(kcal, proz.k, 'k'), e: gramm(kcal, proz.e, 'e'), f: gramm(kcal, proz.f, 'f'), bmr: b.bmr, tdee: b.tdee, kg: b.kg, empfohlen: b.kcal, training: 0 };
   /* Trainingskalorien obendrauf (nur wenn eingeschaltet): als Kohlenhydrate, Eiweiß und Fett bleiben */
   if (modus !== 'basis' && kcal && p.trainingAnrechnen) { const tk = trainingKcalTag(datum); if (tk) { erg.kcal += tk; erg.k += Math.round(tk / 4); erg.training = tk; } }
+  /* Wochenausgleich: zu viel Gegessenes der Vortage dieser Woche auf die restlichen Tage verteilen (höchstens 300 kcal/Tag, nie unter den Grundumsatz); Eiweiß bleibt */
+  if (modus !== 'basis' && modus !== 'ohneAusgleich' && kcal && p.wochenAusgleich !== false) {
+    const w = wochenBilanz(datum); erg.woche = w;
+    let minus = w.bilanz > 0 ? Math.min(300, Math.round(w.bilanz / w.rest)) : 0;
+    if (erg.bmr) minus = Math.max(0, Math.min(minus, Math.round(erg.kcal - erg.bmr)));
+    if (minus) {
+      const kk = erg.k * 4, fk = erg.f * 9, an = kk + fk || 1;
+      erg.kcal -= minus; erg.k = Math.max(0, Math.round(erg.k - minus * kk / an / 4)); erg.f = Math.max(0, Math.round(erg.f - minus * fk / an / 9)); erg.ausgleich = minus;
+    }
+  }
   return erg;
+}
+/* Bilanz der Vortage dieser Woche (Mo–So): gegessen minus Ziel ohne Ausgleich, nur Tage mit Einträgen. rest = Tage ab datum bis Sonntag */
+function wochenBilanz(datum) {
+  const idx = (alsDatum(datum).getDay() + 6) % 7, mo = plusTage(datum, -idx);
+  let bilanz = 0, tage = 0;
+  for (let i = 0; i < idx; i++) {
+    const k = plusTage(mo, i), e = lies(k).eintraege; if (!e.length) continue;
+    const zk = ziele(k, 'ohneAusgleich').kcal; if (!zk) continue;
+    bilanz += summe(e).kcal - zk; tage++;
+  }
+  return { bilanz: Math.round(bilanz), tage, rest: 7 - idx };
 }
 /* Alte Einstellungen (eigene Gramm, eigenes kcal-Ziel, Trainingstage mit Plus) einmalig übernehmen */
 function zieleUebernehmen() {
@@ -1424,6 +1445,10 @@ function viewHeute() {
   const t = lies(S.datum), s = summe(t.eintraege), z = ziele(), vortagK = plusTage(S.datum, -1), vortag = lies(vortagK);
   const vortagName = alsDatum(vortagK).toLocaleDateString('de-DE', { weekday: 'long' });
   let h = wochenLeiste(z);
+  if (z.woche && z.woche.tage && D.profil.wochenAusgleich !== false) {
+    const b = z.woche.bilanz, heuteTag = S.datum === heute();
+    h += `<div class="klein" style="margin-top:10px">Wochenbilanz bis ${heuteTag ? 'gestern' : 'zum Vortag'}: <b class="${b > 0 ? 'warn' : ''}">${b > 0 ? '+' : b < 0 ? '−' : '±'}${zahl(Math.abs(b))} kcal</b> ${b > 0 ? 'über Ziel' : b < 0 ? 'unter Ziel – Puffer für deinen Cut' : ''}${z.ausgleich ? ` · Ausgleich: Ziel ${heuteTag ? 'heute' : 'an diesem Tag'} ${zahl(z.ausgleich)} kcal niedriger` : b > 0 && z.woche.rest === 1 ? ' · Sonntag: kein Ausgleich mehr, neue Woche startet frisch' : ''}</div>`;
+  }
   if (z.tz) h += `<div class="klein" style="margin-top:10px">Heute gilt dein Tagesziel für ${tageText(z.tz.tage)}: ${zahl(z.kcal)} kcal</div>`;
   if (!z.kcal) h += `<div class="hinweis"><span>Trag einmal deine Daten ein, dann rechnet die App dein Tagesziel aus.</span><button class="knopf" data-a="tab" data-v="ziele">Ziele</button></div>`;
   const rest = z.kcal ? Math.round(z.kcal - s.kcal) : null;
@@ -1722,6 +1747,9 @@ function viewZiele() {
     ${zeile('Wasser pro Tag', zahl((p.wasserZiel || 3000) / 1000, 1) + ' l', 'feld', 'wasserZiel')}
   </section>
   ${autoKarte()}
+  <section class="karte"><h2>Wochenausgleich</h2>
+    ${zeile('Zu viel Gegessenes auf die restliche Woche verteilen', D.profil.wochenAusgleich !== false ? 'An' : 'Aus', 'wochenAusgleich', '')}
+    <p class="klein" style="margin:10px 0 0">Isst du an einem Tag mehr als dein Ziel, wird das Ziel der restlichen Tage dieser Woche (Mo–So) etwas gesenkt: höchstens 300 kcal pro Tag, nie unter deinen Grundumsatz, Eiweiß bleibt gleich. Weniger Gegessenes wird nicht draufgeschlagen – das ist Puffer für deinen Cut. Jeden Montag startet die Bilanz neu.</p></section>
   <section class="karte"><h2>Training</h2>
     ${zeile('Trainingskalorien zum Tagesziel addieren', D.profil.trainingAnrechnen ? 'An' : 'Aus', 'trAnrechnen', '')}
     <p class="klein" style="margin:10px 0 0">Dein Aktivitätsniveau enthält dein Training schon. Schalte das nur ein, wenn du die Aktivität auf „Sitzend“ oder „Leicht“ stellst, sonst zählt dein Training doppelt. Die zusätzlichen Kalorien kommen als Kohlenhydrate dazu.</p></section>
@@ -2706,6 +2734,7 @@ const AKTION = {
     sichern(); dlg.close(); render(); toast('✓ Training gespeichert');
   },
   trWeg(v) { const tg = tag(S.datum); tg.training = (tg.training || []).filter(x => x.id !== v); sichern(); if (dlg.open && P && P.training) dlg.close(); render(); toast('Gelöscht'); },
+  wochenAusgleich() { D.profil.wochenAusgleich = D.profil.wochenAusgleich === false; sichern(); render(); },
   trAnrechnen() { D.profil.trainingAnrechnen = !D.profil.trainingAnrechnen; sichern(); render(); },
   feld(v) { oeffneFeld(v); },
   feldWahl(v) { const key = P.feld; feldSetzen(key, key === 'geschlecht' ? v : Number(v)); },
