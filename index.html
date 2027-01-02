@@ -1399,7 +1399,7 @@ function viewVorschlaege(t, s, z) {
   const rest = z.kcal ? Math.round(z.kcal - s.kcal) : 400, liste = vorschlaege(m, { kcal: rest });
   const zeigen = luecken.filter(l => l.ist < l.soll * 0.9);
   let h = `<section class="karte" id="vorschlagKarte"><h2>Was heute noch fehlt</h2>
-    <div class="chips" style="margin-bottom:10px">${(zeigen.length ? zeigen : luecken).slice(0, 6).map(l => `<span class="chip">${l.name} <span class="klein">${zahl(Math.round(l.ist / l.soll * 100))} %</span></span>`).join('')}</div>`;
+    <div class="chips" style="margin-bottom:10px">${(zeigen.length ? zeigen : luecken).slice(0, 6).map(l => `<span class="chip">${l.name} <span class="klein">· ${zahl(Math.round(l.fehlt / l.soll * 100))} % fehlen</span></span>`).join('')}</div>`;
   if (liste.length) {
     h += `<p class="klein" style="margin:0">${rest > 0 ? `Passt in deine restlichen ${zahl(rest)} kcal und schließt die Lücken am besten:` : 'Kalorienziel erreicht – nur noch leichte Sachen, die die Lücken am besten schließen:'}</p>`;
     h += liste.map(v => { const d = esc(v.x.name) + '|' + v.g;
